@@ -17,7 +17,7 @@ The project implements a modular, synthesizable **Memory Management Unit (MMU)**
 - first-pass flush, probe, and preload control operations
 - Basys 3 smoke-demo bring-up
 
-The repository describes this as implemented through packet `P11`, with several behaviors still explicitly marked first-pass only. These include **Transparent Translation (TT0 / TT1)**, **MMU Status Register (MMUSR)** behavior, **Page Test (PTEST)** semantics, **Page Load (PLOAD)** semantics, **Page Flush (PFLUSH)** semantics, and the difference between Motorola-aligned descriptor packing and the still-compact live translation datapath. [[Glossary]] should be read alongside this page. :contentReference[oaicite:5]{index=5}
+The repository describes this as implemented through packet `P11`, with several behaviors still explicitly marked first-pass only. These include **Transparent Translation (TT0 / TT1)**, **MMU Status Register (MMUSR)** behavior, **Page Test (PTEST)** semantics, **Page Load (PLOAD)** semantics, **Page Flush (PFLUSH)** semantics, and the difference between Motorola-aligned descriptor packing and the still-compact live translation datapath. [[Glossary]] should be read alongside this page.
 
 ## High-level structure
 
@@ -31,7 +31,7 @@ The current architecture can be understood as seven cooperating layers:
 6. **Permission enforcement**
 7. **Control operations and status reporting**
 
-Those layers are brought together in the top-level integration wrapper `rtl/core/mmu_top.v`. :contentReference[oaicite:6]{index=6}
+Those layers are brought together in the top-level integration wrapper `rtl/core/mmu_top.v`.
 
 ## 1. Software-visible control state
 
@@ -44,7 +44,7 @@ The register block provides the control-and-status state used by the rest of the
 - **Transparent Translation 1 (TT1)**
 - **MMU Status Register (MMUSR)**
 
-The register block is intentionally simple and deterministic. It provides synchronous storage, a simple read/write interface, and reset defaults that leave translation disabled immediately after reset. The repo also states clearly that the current **MMU Status Register (MMUSR)** image is a first-pass software-visible model rather than a fully synthesized Motorola-compatible result generator. For details, see [[MMU-Registers]]. :contentReference[oaicite:7]{index=7}
+The register block is intentionally simple and deterministic. It provides synchronous storage, a simple read/write interface, and reset defaults that leave translation disabled immediately after reset. The repo also states clearly that the current **MMU Status Register (MMUSR)** image is a first-pass software-visible model rather than a fully synthesized Motorola-compatible result generator. For details, see [[MMU-Registers]].
 
 ## 2. Access classification
 
@@ -59,7 +59,7 @@ The project currently uses these first-pass **Function Code (FC)** semantics:
 - `3'b111` = Central Processing Unit (CPU) / special space
 - `3'b000` and `3'b100` are treated as reserved encodings
 
-This decode is implemented by `rtl/core/mmu_decode.v`, which produces simplified semantic outputs such as user versus supervisor, program versus data, and Central Processing Unit (CPU) / special-space classification. The decode intentionally avoids adding a separate validity pin for reserved encodings; instead, reserved encodings simply do not assert normal memory-space outputs. See [[Function-Codes-and-Access-Classification]]. :contentReference[oaicite:8]{index=8} :contentReference[oaicite:9]{index=9}
+This decode is implemented by `rtl/core/mmu_decode.v`, which produces simplified semantic outputs such as user versus supervisor, program versus data, and Central Processing Unit (CPU) / special-space classification. The decode intentionally avoids adding a separate validity pin for reserved encodings; instead, reserved encodings simply do not assert normal memory-space outputs. See [[Function-Codes-and-Access-Classification]].
 
 ## 3. Transparent-translation qualification
 
@@ -73,7 +73,7 @@ The current transparent-translation subset uses the existing 32-bit register ima
 - user/supervisor matching bits
 - program/data matching bits
 
-If a transparent-translation match occurs, the current design bypasses page-table translation and returns an identity-style physical address by resizing the logical address onto the physical-address bus. In the current subset, transparent translation is also allowed to suppress page-derived permission denial for a valid access request. However, transparent translation does **not** legalize malformed requests, and it does **not** apply to Central Processing Unit (CPU) / special-space accesses. The repo explicitly calls this a narrow first-pass subset and warns against describing it as full Motorola transparent-translation support. :contentReference[oaicite:10]{index=10} :contentReference[oaicite:11]{index=11}
+If a transparent-translation match occurs, the current design bypasses page-table translation and returns an identity-style physical address by resizing the logical address onto the physical-address bus. In the current subset, transparent translation is also allowed to suppress page-derived permission denial for a valid access request. However, transparent translation does **not** legalize malformed requests, and it does **not** apply to Central Processing Unit (CPU) / special-space accesses. The repo explicitly calls this a narrow first-pass subset and warns against describing it as full Motorola transparent-translation support.
 
 ## 4. Translation-cache lookup
 
@@ -84,7 +84,7 @@ The repo uses both **Address Translation Cache (ATC)** language and **Translatio
 - `rtl/core/tlb_dm.v` for storage, refill, and invalidation
 - `rtl/core/tlb_compare.v` for tag and **Function Code (FC)** comparison plus physical-address reconstruction
 
-This path performs indexed lookup, compares the stored tag and stored **Function Code (FC)**, and on a hit reconstructs the physical address from the stored physical-frame number and the page offset. If a hit occurs on a processor request, the integration wrapper proceeds to permission checking. If the lookup misses, the request enters the page-table-walk path. See [[Translation-Cache-(TLB-and-ATC)]]. :contentReference[oaicite:12]{index=12} :contentReference[oaicite:13]{index=13} :contentReference[oaicite:14]{index=14}
+This path performs indexed lookup, compares the stored tag and stored **Function Code (FC)**, and on a hit reconstructs the physical address from the stored physical-frame number and the page offset. If a hit occurs on a processor request, the integration wrapper proceeds to permission checking. If the lookup misses, the request enters the page-table-walk path. See [[Translation-Cache-(TLB-and-ATC)]].
 
 ## 5. Page-table walking and refill
 
@@ -104,7 +104,7 @@ The walker can currently report three meaningful fault classes:
 - unmapped access
 - bus error
 
-If a valid page descriptor is returned, the walker emits refill information for the translation cache and forwards the page attributes for permission processing. The README states explicitly that multi-level page-table walking and broader descriptor coverage are still deferred. See [[Page-Table-Walker]]. :contentReference[oaicite:15]{index=15} :contentReference[oaicite:16]{index=16}
+If a valid page descriptor is returned, the walker emits refill information for the translation cache and forwards the page attributes for permission processing. The README states explicitly that multi-level page-table walking and broader descriptor coverage are still deferred. See [[Page-Table-Walker]].
 
 ## 6. Permission enforcement
 
@@ -127,7 +127,7 @@ This stage exists twice in the integration wrapper:
 - once for translation-cache hits
 - once for walker-completed translations
 
-That split keeps the architecture simple and makes the first-pass flow easier to review. See [[Glossary]] and [[Function-Codes-and-Access-Classification]]. :contentReference[oaicite:17]{index=17} :contentReference[oaicite:18]{index=18}
+That split keeps the architecture simple and makes the first-pass flow easier to review. See [[Glossary]] and [[Function-Codes-and-Access-Classification]].
 
 ## 7. Control operations and status reporting
 
@@ -147,7 +147,7 @@ The repo is explicit that this is not yet a full Motorola instruction model. Its
 - latch a compact status/result record
 - classify probe results as translated, transparent, or miss
 
-This is especially important because the current repo uses the control/status path to make the translated-versus-transparent distinction visible without claiming full **MMU Status Register (MMUSR)** or full **Page Test (PTEST)** compatibility. See [[Control-Operations-(PTEST-PLOAD-PFLUSH)]]. :contentReference[oaicite:19]{index=19} :contentReference[oaicite:20]{index=20}
+This is especially important because the current repo uses the control/status path to make the translated-versus-transparent distinction visible without claiming full **MMU Status Register (MMUSR)** or full **Page Test (PTEST)** compatibility. See [[Control-Operations-(PTEST-PLOAD-PFLUSH)]].
 
 ## End-to-end request flow
 
@@ -182,7 +182,7 @@ The current processor request path can be summarized as follows:
    - permission checking is applied
    - the request completes or faults
 
-That is the core current architecture. :contentReference[oaicite:21]{index=21}
+That is the core current architecture.
 
 ## Descriptor-model boundary
 
@@ -191,7 +191,7 @@ One of the most important architectural boundaries in the repo is the difference
 - the Motorola-aligned descriptor subset implemented by `descriptor_pack`
 - and the compact page-descriptor format still used by the live walker and smoke-demo datapath
 
-This distinction is not a bug in the documentation. It is intentional and explicitly documented. The wiki should preserve that distinction carefully so readers do not assume that the long-format descriptor model has already been propagated end to end through the implemented datapath. See [[Descriptor-Formats]]. :contentReference[oaicite:22]{index=22} :contentReference[oaicite:23]{index=23} :contentReference[oaicite:24]{index=24}
+This distinction is not a bug in the documentation. It is intentional and explicitly documented. The wiki should preserve that distinction carefully so readers do not assume that the long-format descriptor model has already been propagated end to end through the implemented datapath. See [[Descriptor-Formats]].
 
 ## Hardware-facing architecture: Basys 3 smoke demo
 
@@ -204,7 +204,7 @@ The demo top:
 - allows switch-selected access and probe scenarios
 - exposes compact status and result information on light-emitting diodes
 
-This makes it an excellent architectural teaching aid, but the repo docs are explicit that it should be treated as smoke-level proof, not as evidence of full Motorola architectural completeness. See [[FPGA-Demo-and-Basys-3-Bring-Up]]. :contentReference[oaicite:25]{index=25} :contentReference[oaicite:26]{index=26}
+This makes it an excellent architectural teaching aid, but the repo docs are explicit that it should be treated as smoke-level proof, not as evidence of full Motorola architectural completeness. See [[FPGA-Demo-and-Basys-3-Bring-Up]].
 
 ## Current architectural boundaries
 
@@ -218,7 +218,7 @@ The current architecture should be understood with these limits in mind:
 - full end-to-end long-format descriptor datapath migration is deferred
 - the Basys 3 hardware path is a smoke harness, not a full processor system
 
-Those limits are not weaknesses in the documentation. They are part of the architecture as currently implemented and should be preserved explicitly in the wiki. :contentReference[oaicite:27]{index=27} :contentReference[oaicite:28]{index=28} :contentReference[oaicite:29]{index=29}
+Those limits are not weaknesses in the documentation. They are part of the architecture as currently implemented and should be preserved explicitly in the wiki.
 
 ## Where implemented in repo
 

@@ -23,7 +23,7 @@ The current integrated path is implemented in `rtl/core/mmu_top.v`, with support
 - `rtl/core/pt_walker.v`
 - `rtl/core/flush_ctrl.v`
 
-The repo explicitly describes this as a first-pass integration wrapper for register/control, translation-cache lookup, page walk, refill, permission checks, and transparent-translation qualification. :contentReference[oaicite:48]{index=48}
+The repo explicitly describes this as a first-pass integration wrapper for register/control, translation-cache lookup, page walk, refill, permission checks, and transparent-translation qualification.
 
 ## Where implemented in repo
 
@@ -36,7 +36,7 @@ Primary implementation sources for the current translation flow:
 - translation cache: `rtl/core/tlb_dm.v`, `rtl/core/tlb_compare.v`
 - page-table walker: `rtl/core/pt_walker.v`
 - control shim: `rtl/core/flush_ctrl.v`
-- smoke-demo harness: `fpga/basys3/tops/top_mmu_demo.v` :contentReference[oaicite:49]{index=49} :contentReference[oaicite:50]{index=50} :contentReference[oaicite:51]{index=51} :contentReference[oaicite:52]{index=52} :contentReference[oaicite:53]{index=53} :contentReference[oaicite:54]{index=54} :contentReference[oaicite:55]{index=55} :contentReference[oaicite:56]{index=56} :contentReference[oaicite:57]{index=57}
+- smoke-demo harness: `fpga/basys3/tops/top_mmu_demo.v`
 
 ## The request interface
 
@@ -57,7 +57,7 @@ The output side can then return:
 - fault code
 - permission-fault detail bits
 
-This interface reflects the first-pass goal of modeling address translation and protection behavior without yet claiming full external bus timing or full Motorola completion semantics. :contentReference[oaicite:58]{index=58}
+This interface reflects the first-pass goal of modeling address translation and protection behavior without yet claiming full external bus timing or full Motorola completion semantics.
 
 ## High-level translation-flow summary
 
@@ -72,7 +72,7 @@ The current request flow can be summarized as:
 7. apply permission checking
 8. return response or fault
 
-This page expands those steps in detail. :contentReference[oaicite:59]{index=59}
+This page expands those steps in detail.
 
 ## Step 1: register-state availability
 
@@ -93,7 +93,7 @@ Not every one of those values is used equally in the current first-pass datapath
 - **Translation Control (TC)** contributes table-entry configuration
 - **Transparent Translation 0 (TT0)** and **Transparent Translation 1 (TT1)** feed the transparent-translation qualifier
 
-:contentReference[oaicite:60]{index=60} :contentReference[oaicite:61]{index=61}
+
 
 ## Step 2: Function Code decode
 
@@ -105,7 +105,7 @@ This produces a compact set of semantic outputs:
 - program versus data
 - Central Processing Unit (CPU) / special-space flag
 
-These decoded meanings are then used in both the transparent-translation path and the permission path. The current design relies on this simplified semantic interface rather than passing raw classification complexity into every downstream block. :contentReference[oaicite:62]{index=62} :contentReference[oaicite:63]{index=63}
+These decoded meanings are then used in both the transparent-translation path and the permission path. The current design relies on this simplified semantic interface rather than passing raw classification complexity into every downstream block.
 
 ## Step 3: transparent-translation qualification
 
@@ -126,7 +126,7 @@ If a transparent-translation match occurs:
 - the translated-hit output is **not** asserted, because the repo reserves that signal for translated translation-cache-backed hits
 - the request can still be denied if malformed, because transparent translation does not legalize a bad request encoding
 
-The design docs explicitly state that Central Processing Unit (CPU) / special-space accesses do not transparently match in the current subset. :contentReference[oaicite:64]{index=64} :contentReference[oaicite:65]{index=65} :contentReference[oaicite:66]{index=66}
+The design docs explicitly state that Central Processing Unit (CPU) / special-space accesses do not transparently match in the current subset.
 
 ## Step 4: translation-cache lookup
 
@@ -148,7 +148,7 @@ If the entry hits:
 - the entry’s attributes are returned
 - the permission stage decides whether the request is allowed
 
-This is the fast translated path in the current design. :contentReference[oaicite:67]{index=67} :contentReference[oaicite:68]{index=68} :contentReference[oaicite:69]{index=69}
+This is the fast translated path in the current design.
 
 ## Step 5: translation-cache hit permission check
 
@@ -175,7 +175,7 @@ If permission fails:
 - the fault code identifies a permission fault
 - the permission-fault detail bits are returned
 
-This separation between “translation hit” and “permission success” is important. A request can hit in the translation cache and still fault at the protection stage. :contentReference[oaicite:70]{index=70} :contentReference[oaicite:71]{index=71}
+This separation between “translation hit” and “permission success” is important. A request can hit in the translation cache and still fault at the protection stage.
 
 ## Step 6: translation-cache miss and walker start
 
@@ -189,7 +189,7 @@ The pending state includes:
 - read/write intent
 - fetch intent
 
-The integration wrapper then moves from its idle state into a walker-start state and then into a wait-for-walker-completion state. This makes the current design explicitly single-outstanding-request oriented. :contentReference[oaicite:72]{index=72}
+The integration wrapper then moves from its idle state into a walker-start state and then into a wait-for-walker-completion state. This makes the current design explicitly single-outstanding-request oriented.
 
 ## Step 7: page-table walk
 
@@ -211,7 +211,7 @@ The walker can complete in one of four broad ways:
 - unmapped result
 - bus error
 
-The walker does not decide access permission. Instead, it returns page attributes for later interpretation. That is a deliberate division of labor in the current architecture. :contentReference[oaicite:73]{index=73} :contentReference[oaicite:74]{index=74}
+The walker does not decide access permission. Instead, it returns page attributes for later interpretation. That is a deliberate division of labor in the current architecture.
 
 ## Step 8: refill
 
@@ -226,7 +226,7 @@ That refill information includes:
 
 The direct-mapped translation cache then stores that new translation into the indexed entry.
 
-This means the miss path is not only a one-time resolution path. It is also how the fast path is taught future translations. :contentReference[oaicite:75]{index=75} :contentReference[oaicite:76]{index=76} :contentReference[oaicite:77]{index=77}
+This means the miss path is not only a one-time resolution path. It is also how the fast path is taught future translations.
 
 ## Step 9: post-walk permission check
 
@@ -245,7 +245,7 @@ If permission fails:
 - a permission-fault code is returned
 - the permission-fault detail bits are provided
 
-This mirrors the separation used in the translation-cache hit path. Translation success and permission success are not the same concept. :contentReference[oaicite:78]{index=78} :contentReference[oaicite:79]{index=79} :contentReference[oaicite:80]{index=80}
+This mirrors the separation used in the translation-cache hit path. Translation success and permission success are not the same concept.
 
 ## Step 10: walker-fault handling
 
@@ -257,7 +257,7 @@ Current walker fault mapping includes:
 - unmapped result → unmapped fault
 - bus error → bus-error fault
 
-This is one of the places where the current first-pass design is very readable: walker fault classes stay distinct instead of being prematurely collapsed into one generic translation failure. :contentReference[oaicite:81]{index=81} :contentReference[oaicite:82]{index=82}
+This is one of the places where the current first-pass design is very readable: walker fault classes stay distinct instead of being prematurely collapsed into one generic translation failure.
 
 ## Control-path interaction with translation flow
 
@@ -271,7 +271,7 @@ The control path supports first-pass:
 - preload
 
 ### Flush
-A whole-translation-cache flush clears all entries. A targeted flush matches by address plus Function Code and invalidates the matching entry if present. :contentReference[oaicite:83]{index=83} :contentReference[oaicite:84]{index=84}
+A whole-translation-cache flush clears all entries. A targeted flush matches by address plus Function Code and invalidates the matching entry if present.
 
 ### Probe
 A probe uses the current lookup path to determine whether the system currently has a usable first-pass result for the probed address and Function Code.
@@ -282,20 +282,20 @@ The returned status distinguishes:
 - transparent-translation-qualified result
 - miss
 
-This is a crucial part of the current repo because it makes the translated-versus-transparent distinction visible without requiring a complete architectural **Page Test (PTEST)** and **MMU Status Register (MMUSR)** model. :contentReference[oaicite:85]{index=85} :contentReference[oaicite:86]{index=86}
+This is a crucial part of the current repo because it makes the translated-versus-transparent distinction visible without requiring a complete architectural **Page Test (PTEST)** and **MMU Status Register (MMUSR)** model.
 
 ### Preload
-Preload currently drives a request/ready style flow and can trigger a walk on a miss, but it remains part of a first-pass control model rather than a full completed architectural operation. :contentReference[oaicite:87]{index=87}
+Preload currently drives a request/ready style flow and can trigger a walk on a miss, but it remains part of a first-pass control model rather than a full completed architectural operation.
 
 ## What counts as a “hit” in the current design
 
 The current repo is careful about the word “hit.”
 
 ### Translated hit
-A **translated hit** is a translation-cache-backed translated result. In the current integration wrapper, this is what `resp_hit_o` is reserved for. :contentReference[oaicite:88]{index=88} :contentReference[oaicite:89]{index=89}
+A **translated hit** is a translation-cache-backed translated result. In the current integration wrapper, this is what `resp_hit_o` is reserved for.
 
 ### Transparent-translation-qualified success
-A transparent-translation-qualified success is **not** reported as a translated hit. It is a valid result, but it is not a translation-cache hit. This distinction is one of the most important conceptual points in the current repo and should be preserved in the wiki. :contentReference[oaicite:90]{index=90} :contentReference[oaicite:91]{index=91}
+A transparent-translation-qualified success is **not** reported as a translated hit. It is a valid result, but it is not a translation-cache hit. This distinction is one of the most important conceptual points in the current repo and should be preserved in the wiki.
 
 ## Translation flow in the Basys 3 demo
 
@@ -317,7 +317,7 @@ The repo documentation says this proves that the current subset can:
 - show a user permission fault
 - rerun canned cases from switches
 
-It also explicitly says this does **not** prove full Motorola architectural behavior, full legality handling, multi-level walking, or real processor execution. :contentReference[oaicite:92]{index=92} :contentReference[oaicite:93]{index=93}
+It also explicitly says this does **not** prove full Motorola architectural behavior, full legality handling, multi-level walking, or real processor execution.
 
 ## Current limitations
 
@@ -330,7 +330,7 @@ This page should be read with the repo’s current boundaries in mind:
 - the current repo does not yet provide a complete Motorola architectural model
 - the long-format descriptor model is not yet propagated end-to-end through the live datapath
 
-Those limitations are part of the current translation flow and should remain visible in the documentation. :contentReference[oaicite:94]{index=94} :contentReference[oaicite:95]{index=95} :contentReference[oaicite:96]{index=96}
+Those limitations are part of the current translation flow and should remain visible in the documentation.
 
 ## Related pages
 
